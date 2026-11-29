@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+android/
+www/
+dist/
+build/
+
+# Secrets & local config
+config.js
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+
+# IDE & OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+

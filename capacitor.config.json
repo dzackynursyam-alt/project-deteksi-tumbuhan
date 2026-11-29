@@ -1,0 +1,11 @@
+{
+  "appId": "com.plantiq.app",
+  "appName": "Plant Detection",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

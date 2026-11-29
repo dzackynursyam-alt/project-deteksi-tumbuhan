@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Detection - Pendeteksi Tumbuhan Pintar</title>
+    <meta name="description" content="Deteksi dan kenali tanaman hias, herbal, dan sayuran secara instan menggunakan kamera atau foto. Dapatkan informasi lengkap, panduan perawatan, dan diagnosa kesehatan tanaman Anda.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+         PAGE 1: DASHBOARD / HALAMAN UTAMA
+    ============================================================ -->
+    <div id="page-dashboard" class="page page-active">
+
+        <!-- Floating Particles -->
+        <div class="particles" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <!-- Header -->
+        <header class="dash-header">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-seedling"></i></div>
+                <span>Plant Detection</span>
+            </div>
+            <nav class="dash-nav">
+                <a href="#" class="nav-link active"><i class="fa-solid fa-house"></i> Beranda</a>
+                <a href="#" class="nav-link"><i class="fa-solid fa-book-open"></i> Ensiklopedia</a>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-blob hero-blob-1" aria-hidden="true"></div>
+            <div class="hero-blob hero-blob-2" aria-hidden="true"></div>
+
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Deteksi AI Instan</span>
+                </div>
+                <h1 class="hero-title">
+                    Kenali Tanamanmu<br>
+                    <span class="text-gradient">dalam Sekejap</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Foto tanamanmu dan dapatkan identifikasi spesies, diagnosa kesehatan daun,<br>
+                    serta panduan perawatan lengkap secara otomatis.
+                </p>
+
+                <!-- Main Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-zone-inner">
+                        <div class="upload-icon-ring">
+                            <i class="fa-solid fa-leaf upload-main-icon"></i>
+                        </div>
+                        <p class="upload-title">Upload atau Gunakan Kamera</p>
+                        <p class="upload-subtitle">Mendukung JPG, PNG, WEBP</p>
+                        <div class="upload-buttons">
+                            <label for="plantImageInput" class="btn btn-primary btn-hero" id="uploadBtn">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>Pilih Foto</span>
+                            </label>
+                            <button class="btn btn-outline btn-hero" id="cameraBtn">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Buka Kamera</span>
+                            </button>
+                        </div>
+                        <input type="file" id="plantImageInput" accept="image/*" style="display:none;">
+                    </div>
+
+                    <!-- Camera View (hidden initially) -->
+                    <div class="camera-view hidden" id="cameraView">
+                        <video id="cameraVideo" autoplay playsinline></video>
+                        <div class="camera-overlay">
+                            <div class="camera-frame">
+                                <span class="frame-corner top-left"></span>
+                                <span class="frame-corner top-right"></span>
+                                <span class="frame-corner bottom-left"></span>
+                                <span class="frame-corner bottom-right"></span>
+                                <div class="camera-scan-line"></div>
+                            </div>
+                            <p class="camera-hint">Arahkan ke tanaman</p>
+                        </div>
+                        <div class="camera-controls">
+                            <button id="captureBtn" class="btn btn-capture">
+                                <i class="fa-solid fa-circle"></i>
+                            </button>
+                            <button id="closeCameraBtn" class="btn btn-close-camera">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div><!-- /upload-zone -->
+
+                <!-- Image Preview (before detection) -->
+                <div class="preview-wrapper hidden" id="previewWrapper">
+                    <div class="preview-container">
+                        <img id="previewImage" src="" alt="Preview tanaman">
+                        <div class="preview-overlay">
+                            <div class="scan-progress">
+                                <div class="scan-line-animate"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="preview-hint" id="previewHint">Menganalisis tanaman...</p>
+                    <div class="loading-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <!-- AI Model Status Indicator -->
+                <div class="ai-status-bar" id="aiStatusBar">
+                    <span class="ai-dot loading" id="aiDot"></span>
+                    <span id="aiStatusText">Memuat Model AI...</span>
+                </div>
+
+            </div><!-- /hero-content -->
+        </section>
+
+        <!-- Kategori Populer Section -->
+        <section class="category-section">
+            <div class="section-header">
+                <h2 class="section-title">Kategori Populer</h2>
+                <p class="section-subtitle">Pilih kategori untuk melihat contoh tanaman</p>
+            </div>
+            <div class="category-grid">
+                <button class="category-card" id="cat-hias" data-category="hias">
+                    <div class="category-icon-wrap" style="--cat-color: #7C9E87;">
+                        <i class="fa-solid fa-spa"></i>
+                    </div>
+                    <h3>Tanaman Hias</h3>
+                    <p>Monstera, Mawar, Anggrek, Kaktus, Philodendron...</p>
+                    <span class="category-count">17 Spesies</span>
+                    <div class="category-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </button>
+                <button class="category-card" id="cat-herbal" data-category="herbal">
+                    <div class="category-icon-wrap" style="--cat-color: #5F8A6B;">
+                        <i class="fa-solid fa-mortar-pestle"></i>
+                    </div>
+                    <h3>Tanaman Herbal</h3>
+                    <p>Lidah Buaya, Jahe, Kunyit, Serai, Pandan...</p>
+                    <span class="category-count">12 Spesies</span>
+                    <div class="category-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </button>
+                <button class="category-card" id="cat-sayur" data-category="sayuran">
+                    <div class="category-icon-wrap" style="--cat-color: #4A7C59;">
+                        <i class="fa-solid fa-carrot"></i>
+                    </div>
+                    <h3>Sayuran</h3>
+                    <p>Bayam, Tomat, Kangkung, Cabai, Wortel, Selada...</p>
+                    <span class="category-count">15 Spesies</span>
+                    <div class="category-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </button>
+                <button class="category-card" id="cat-buah" data-category="buah">
+                    <div class="category-icon-wrap" style="--cat-color: #548C68;">
+                        <i class="fa-solid fa-apple-whole"></i>
+                    </div>
+                    <h3>Buah-buahan</h3>
+                    <p>Mangga, Pisang, Pepaya, Rambutan, Durian...</p>
+                    <span class="category-count">16 Spesies</span>
+                    <div class="category-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Quick Sample Grid -->
+        <section class="sample-section" id="sampleSection" style="display:none;">
+            <div class="section-header">
+                <h2 class="section-title" id="sampleTitle">Tanaman Hias</h2>
+                <button class="btn-text" id="closeSampleBtn"><i class="fa-solid fa-xmark"></i> Tutup</button>
+            </div>
+            <div class="sample-grid" id="sampleGrid"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="dash-footer">
+            <p><i class="fa-solid fa-leaf"></i> Plant Detection &copy; 2026 &mdash; Teknologi Deteksi Tumbuhan Pintar</p>
+        </footer>
+
+    </div><!-- /page-dashboard -->
+
+    <!-- ============================================================
+         PAGE 2: HALAMAN HASIL DETEKSI
+    ============================================================ -->
+    <div id="page-result" class="page page-result">
+
+        <!-- Result Header -->
+        <header class="result-header">
+            <button class="btn-back" id="backBtn">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Kembali</span>
+            </button>
+            <div class="result-logo">
+                <i class="fa-solid fa-seedling"></i>
+                <span>Plant Detection</span>
+            </div>
+            <button class="btn-share" id="shareBtn">
+                <i class="fa-solid fa-share-nodes"></i>
+            </button>
+        </header>
+
+        <!-- Plant Hero Card -->
+        <div class="plant-hero-card">
+            <div class="plant-image-container">
+                <img id="resultPlantImage" src="" alt="Gambar Tanaman" class="plant-result-img">
+                <div class="plant-image-overlay"></div>
+                <div class="confidence-badge">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="confidenceScore">95%</span> Akurasi
+                </div>
+            </div>
+            <div class="plant-title-bar">
+                <div>
+                    <h2 id="resultLocalName" class="result-local-name">Monstera Deliciosa</h2>
+                    <p id="resultScientificName" class="result-scientific-name"><em>Monstera deliciosa</em></p>
+                </div>
+                <div class="health-quick-badge" id="healthQuickBadge">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span>Sehat</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <div class="tab-nav" role="tablist">
+                <button class="tab-btn active" data-tab="identity" role="tab" id="tab-identity" aria-selected="true">
+                    <i class="fa-solid fa-dna"></i>
+                    <span>Identitas</span>
+                </button>
+                <button class="tab-btn" data-tab="health" role="tab" id="tab-health" aria-selected="false">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <span>Kesehatan</span>
+                </button>
+                <button class="tab-btn" data-tab="care" role="tab" id="tab-care" aria-selected="false">
+                    <i class="fa-solid fa-hand-holding-droplet"></i>
+                    <span>Perawatan</span>
+                </button>
+                <div class="tab-indicator" id="tabIndicator"></div>
+            </div>
+
+            <!-- TAB 1: IDENTITAS TANAMAN -->
+            <div class="tab-panel active" id="panel-identity" role="tabpanel" aria-labelledby="tab-identity">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-solid fa-flask"></i></div>
+                        <div class="info-content">
+                            <label>Nama Ilmiah</label>
+                            <p id="infoScientificName" class="info-value italic-value">&mdash;</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <div class="info-content">
+                            <label>Nama Lokal</label>
+                            <p id="infoLocalName" class="info-value">&mdash;</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon"><i class="fa-solid fa-tag"></i></div>
+                        <div class="info-content">
+                            <label>Kategori</label>
+                            <p id="infoCategory" class="info-value">&mdash;</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="desc-card">
+                    <h3><i class="fa-solid fa-scroll"></i> Deskripsi</h3>
+                    <p id="infoDescription">&mdash;</p>
+                </div>
+
+                <!-- Cara Berkembang Biak -->
+                <div class="propagation-section">
+                    <h3><i class="fa-solid fa-seedling"></i> Cara Berkembang Biak</h3>
+                    <div class="propagation-cards" id="propagationCards">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: KESEHATAN -->
+            <div class="tab-panel" id="panel-health" role="tabpanel" aria-labelledby="tab-health">
+                <!-- Healthy State -->
+                <div class="health-healthy hidden" id="healthyState">
+                    <div class="healthy-badge-container">
+                        <div class="healthy-icon-ring">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <div class="healthy-badge-glow"></div>
+                    </div>
+                    <h3 class="healthy-title">Tanaman Anda Sehat!</h3>
+                    <p class="healthy-desc">Tidak ada tanda penyakit atau gangguan yang terdeteksi pada daun tanaman ini. Pertahankan rutinitas perawatan Anda!</p>
+                    <div class="health-tips-row" id="healthTipsRow">
+                        <!-- Tips injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Diseased State -->
+                <div class="health-diseased hidden" id="diseasedState">
+                    <div class="disease-alert">
+                        <div class="disease-alert-icon">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h3 id="diseaseName">Bercak Hitam (Black Spot)</h3>
+                            <p id="diseaseDesc">Penyakit jamur yang menyerang daun, menyebabkan bercak hitam bulat dengan tepi kuning.</p>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Resep Penyelamatan -->
+                    <div class="recipe-card">
+                        <div class="recipe-card-header">
+                            <div class="recipe-rx">
+                                <i class="fa-solid fa-kit-medical"></i>
+                                <span>Resep Penyelamatan</span>
+                            </div>
+                            <span class="recipe-tag">Organik</span>
+                        </div>
+                        <div class="recipe-card-body">
+                            <div class="recipe-section">
+                                <h4><i class="fa-solid fa-hand-holding-heart"></i> Pertolongan Pertama</h4>
+                                <ul id="firstAidList">
+                                    <!-- Items injected by JS -->
+                                </ul>
+                            </div>
+                            <div class="recipe-divider"></div>
+                            <div class="recipe-section">
+                                <h4><i class="fa-solid fa-leaf"></i> Pestisida Organik DIY</h4>
+                                <div class="pesticide-recipe" id="pesticideRecipe">
+                                    <!-- Injected by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PANDUAN PERAWATAN -->
+            <div class="tab-panel" id="panel-care" role="tabpanel" aria-labelledby="tab-care">
+
+                <!-- Eco-Meter -->
+                <div class="eco-meter-section">
+                    <h3><i class="fa-solid fa-gauge-high"></i> Eco-Meter Kebutuhan</h3>
+                    <div class="eco-meter-grid">
+                        <!-- Water Meter -->
+                        <div class="eco-meter-card">
+                            <div class="eco-header">
+                                <div class="eco-icon water-icon">
+                                    <i class="fa-solid fa-droplet"></i>
+                                </div>
+                                <div>
+                                    <p class="eco-label">Kebutuhan Air</p>
+                                    <p class="eco-level" id="waterLevel">Sedang</p>
+                                </div>
+                            </div>
+                            <div class="eco-bar-track">
+                                <div class="eco-bar-fill water-fill" id="waterBar" style="width: 0%"></div>
+                            </div>
+                            <div class="eco-scale">
+                                <span>Rendah</span>
+                                <span>Sedang</span>
+                                <span>Tinggi</span>
+                            </div>
+                            <p class="eco-note" id="waterNote">&mdash;</p>
+                        </div>
+
+                        <!-- Sunlight Meter -->
+                        <div class="eco-meter-card">
+                            <div class="eco-header">
+                                <div class="eco-icon sun-icon">
+                                    <i class="fa-solid fa-sun"></i>
+                                </div>
+                                <div>
+                                    <p class="eco-label">Kebutuhan Sinar</p>
+                                    <p class="eco-level" id="sunLevel">Sedang</p>
+                                </div>
+                            </div>
+                            <div class="eco-bar-track">
+                                <div class="eco-bar-fill sun-fill" id="sunBar" style="width: 0%"></div>
+                            </div>
+                            <div class="eco-scale">
+                                <span>Teduh</span>
+                                <span>Parsial</span>
+                                <span>Penuh</span>
+                            </div>
+                            <p class="eco-note" id="sunNote">&mdash;</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Care Tips -->
+                <div class="care-tips-section">
+                    <h3><i class="fa-solid fa-clipboard-list"></i> Tips Perawatan Harian</h3>
+                    <div class="care-tips-list" id="careTipsList">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Look-Alike Plants -->
+                <div class="lookalike-section">
+                    <h3><i class="fa-solid fa-magnifying-glass"></i> Tanaman yang Mirip</h3>
+                    <p class="lookalike-subtitle">Kenali perbedaan untuk menghindari kesalahan identifikasi</p>
+                    <div class="lookalike-grid" id="lookalikeGrid">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+            </div><!-- /panel-care -->
+
+            <!-- NOT-PLANT PANEL (ditampilkan saat bukan tumbuhan) -->
+            <div class="tab-panel" id="not-plant-panel">
+            <div class="not-plant-container">
+                <div class="not-plant-icon-ring">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <h2 class="not-plant-title">Maaf, Ini Bukan Tumbuhan</h2>
+                <p class="not-plant-desc">
+                    AI kami tidak mendeteksi tumbuhan pada gambar yang dikirim.
+                    Pastikan foto menunjukkan bagian tumbuhan dengan jelas.
+                </p>
+                <div class="not-plant-tips">
+                    <h3><i class="fa-solid fa-lightbulb"></i> Tips Agar Terdeteksi</h3>
+                    <div class="not-plant-tip-grid">
+                        <div class="not-plant-tip">
+                            <div class="np-tip-icon">(Daun)</div>
+                            <p>Arahkan kamera langsung ke <strong>daun, bunga, atau batang</strong> tumbuhan</p>
+                        </div>
+                        <div class="not-plant-tip">
+                            <div class="np-tip-icon">(Kamera)</div>
+                            <p>Pastikan <strong>pencahayaan cukup</strong> dan fokus kamera tajam</p>
+                        </div>
+                        <div class="not-plant-tip">
+                            <div class="np-tip-icon">(Kaca Pembesar)</div>
+                            <p>Dekatkan kamera dan isi <strong>sebagian besar frame</strong> dengan tumbuhan</p>
+                        </div>
+                        <div class="not-plant-tip">
+                            <div class="np-tip-icon">(Tunas)</div>
+                            <p>Hindari memotret <strong>benda, tangan, atau latar belakang</strong> non-tumbuhan</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div><!-- /not-plant-panel -->
+
+        </div><!-- /tab-container -->
+
+        <!-- Bottom CTA -->
+        <div class="result-cta">
+            <button class="btn btn-primary btn-cta" id="detectAnotherBtn">
+                <i class="fa-solid fa-camera"></i>
+                Deteksi Tanaman Lain
+            </button>
+        </div>
+
+    </div><!-- /page-result -->
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toastMsg">Berhasil!</span>
+    </div>
+
+    <!-- Plant.id API digunakan untuk deteksi (TensorFlow.js dihapus karena tidak dipakai) -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
+
